@@ -3,7 +3,7 @@
  * Plugin Name:       CircleOne Polylang-uudelleenkäännös
  * Plugin URI:        https://github.com/CircleOneFI/circleone-polylang-retranslate
  * Description:       Kääntää sivun olemassa olevat käännökset uudelleen yhdellä painalluksella lohkoeditorista. Käyttää Polylang Pron konekäännöstä (DeepL). Vaatii Polylang Pron version 3.8 tai uudemman ja sen konekäännöksen.
- * Version:           2.1.0
+ * Version:           2.2.0
  * Requires at least: 7.2
  * Requires PHP:      8.4
  * Author:            CircleOne
@@ -36,7 +36,7 @@ use WP_Syntex\Polylang_Pro\Modules\Machine_Translation\Services\Service_Interfac
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION = '2.1.0';
+const VERSION = '2.2.0';
 
 /** GitHub repository whose releases the plugin updates from. */
 const GITHUB_REPO = 'CircleOneFI/circleone-polylang-retranslate';
@@ -69,14 +69,36 @@ function installed_polylang_supported(): bool {
 }
 
 /**
- * Whether the screen is the editor of a post type Polylang translates. The
- * site and widget editors load block editor assets as well and have no page
- * to translate.
+ * Whether pages of the post type can be translated again: Polylang translates
+ * the type and no plugin has left it out. A plugin that makes the translations
+ * of its own post type itself leaves the type out, because a translation made
+ * here would go past its rules and could be replaced by it later.
+ */
+function supports_post_type( string $post_type ): bool {
+	if ( ! pll_is_translated_post_type( $post_type ) ) {
+		return false;
+	}
+
+	/**
+	 * Filters whether pages of a post type Polylang translates can be translated again.
+	 *
+	 * @since 2.2.0
+	 *
+	 * @param bool   $supported True.
+	 * @param string $post_type The post type.
+	 */
+	return (bool) apply_filters( 'circleone_polylang_retranslate_supports_post_type', true, $post_type );
+}
+
+/**
+ * Whether the screen is the editor of a post type that can be translated
+ * again. The site and widget editors load block editor assets as well and
+ * have no page to translate.
  */
 function is_post_editor( ?object $screen ): bool {
 	return null !== $screen
 		&& 'post' === ( $screen->base ?? '' )
-		&& pll_is_translated_post_type( (string) ( $screen->post_type ?? '' ) );
+		&& supports_post_type( (string) ( $screen->post_type ?? '' ) );
 }
 
 /**

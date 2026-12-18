@@ -55,7 +55,7 @@ final class WP_Stub {
 		self::$http             = array();
 		self::$requests         = array();
 		foreach ( array_keys( self::$hooks ) as $hook ) {
-			if ( str_starts_with( $hook, 'pll_export_' ) ) {
+			if ( str_starts_with( $hook, 'pll_export_' ) || str_starts_with( $hook, 'circleone_polylang_retranslate_' ) ) {
 				unset( self::$hooks[ $hook ] );
 			}
 		}

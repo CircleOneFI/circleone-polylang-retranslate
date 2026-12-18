@@ -26,7 +26,7 @@ Osio näkyy vain, kun kaikki nämä ehdot täyttyvät:
 
 - sivu on sivuston oletuskielellä
 - sivulla on vähintään yksi käännös, jota saat muokata
-- sisältötyyppi on Polylangissa käännettävä
+- sisältötyyppi on Polylangissa käännettävä, eikä mikään lisäosa ole rajannut sitä pois
 - Polylang Pron konekäännös on päällä ja sen avain toimii.
 
 ## Mitä käännetään
@@ -49,6 +49,21 @@ Lisäosa kääntää uudelleen sivun otsikon, otteen ja sisällön. Käännös t
 - Jokainen käännös kuluttaa DeepL-merkkejä koko sivun verran.
 - Lisäosa käyttää Polylang Pron sisäisiä luokkia, jotka eivät ole julkista rajapintaa. Uusi Polylang Pron versio voi siksi vaatia lisäosan päivityksen. Kutsut ovat yhdessä tiedostossa, `includes/class-retranslator.php`.
 
+## Sisältötyypin rajaaminen pois
+
+Lisäosa, joka tekee oman sisältötyyppinsä käännökset itse, voi rajata tyypin pois suodattimella `circleone_polylang_retranslate_supports_post_type`. Osio ei silloin näy tyypin editorissa, ja REST-rajapinta vastaa virheellä `invalid_post_type`. Näin uudelleenkäännös ei ohita toisen lisäosan käännössääntöjä.
+
+```php
+add_filter(
+	'circleone_polylang_retranslate_supports_post_type',
+	static fn( bool $supported, string $post_type ): bool => 'my_type' === $post_type ? false : $supported,
+	10,
+	2
+);
+```
+
+[CircleOne DataHub-matkailukohteet](https://github.com/CircleOneFI/circleone-datahub) rajaa näin pois matkailukohteensa versiosta 0.6.1 alkaen.
+
 ## REST-rajapinta
 
 Osio käyttää kahta reittiä nimiavaruudessa `circleone-polylang-retranslate/v1`. Molemmat vaativat kirjautuneen käyttäjän, jolla on oikeus muokata lähdesivua.
@@ -63,7 +78,7 @@ Virhe palautetaan WordPressin tavalliseen tapaan kenttinä `code`, `message` ja 
 | Koodi | Tila | Syy |
 |---|---|---|
 | `rest_forbidden` | 403 | Käyttäjällä ei ole oikeutta muokata lähdesivua tai käännöstä |
-| `invalid_post_type` | 400 | Sisältötyyppi ei ole Polylangissa käännettävä |
+| `invalid_post_type` | 400 | Sisältötyyppi ei ole Polylangissa käännettävä, tai toinen lisäosa on rajannut sen pois |
 | `not_default_language` | 400 | Lähdesivu ei ole oletuskielellä |
 | `invalid_language` | 400 | Kohdekieltä ei ole sivustolla, tai se on oletuskieli |
 | `no_translation` | 404 | Sivulla ei ole käännöstä kohdekielellä |
@@ -104,7 +119,7 @@ bin/build-zip.sh                             # asennettava circleone-polylang-re
 
 Käyttöliittymän tekstit kirjoitetaan koodiin englanniksi, ja suomennos on `languages`-kansiossa. Kun lisäät tai muutat tekstiä, päivitä `.pot`-, `.po`- ja `.json`-tiedostot ja käännä `.mo`-tiedosto komennolla `msgfmt -o languages/circleone-polylang-retranslate-fi.mo languages/circleone-polylang-retranslate-fi.po`. Testit huomauttavat, jos jokin tiedosto jää jälkeen.
 
-Julkaisu tehdään työntämällä tagi muotoa `v2.1.0`. Julkaisun työnkulku tarkistaa, että tagi vastaa lisäosan otsakkeen versiota, `VERSION`-vakiota ja `readme.txt`:n kohtaa `Stable tag`, ajaa testit, rakentaa zip-tiedoston ja ottaa julkaisutiedot `readme.txt`:n muutoslokista.
+Julkaisu tehdään työntämällä tagi muotoa `v2.2.0`. Julkaisun työnkulku tarkistaa, että tagi vastaa lisäosan otsakkeen versiota, `VERSION`-vakiota ja `readme.txt`:n kohtaa `Stable tag`, ajaa testit, rakentaa zip-tiedoston ja ottaa julkaisutiedot `readme.txt`:n muutoslokista.
 
 ## Lisenssi
 

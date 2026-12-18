@@ -114,7 +114,7 @@ final class REST_Endpoint {
 		if ( ! $source instanceof WP_Post ) {
 			return self::error( 'invalid_source_post', __( 'Source post not found.', 'circleone-polylang-retranslate' ), 404 );
 		}
-		if ( ! pll_is_translated_post_type( $source->post_type ) ) {
+		if ( ! supports_post_type( $source->post_type ) ) {
 			return self::error( 'invalid_post_type', __( 'This post type does not support translations.', 'circleone-polylang-retranslate' ), 400 );
 		}
 		if ( ! $this->is_source( $source ) ) {
@@ -160,7 +160,7 @@ final class REST_Endpoint {
 	 * A source is a post of a translated type in the default language.
 	 */
 	private function is_source( WP_Post $post ): bool {
-		return pll_is_translated_post_type( $post->post_type ) && pll_default_language() === pll_get_post_language( $post->ID );
+		return supports_post_type( $post->post_type ) && pll_default_language() === pll_get_post_language( $post->ID );
 	}
 
 	/**

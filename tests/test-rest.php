@@ -200,6 +200,20 @@ test(
 );
 
 test(
+	'rest: a post type left out by another plugin is neither listed nor translated',
+	function (): void {
+		a_translated_page();
+		add_filter( 'circleone_polylang_retranslate_supports_post_type', static fn( bool $supported, string $type ): bool => 'page' === $type ? false : $supported, 10, 2 );
+		$calls    = array();
+		$endpoint = endpoint( $calls );
+
+		assert_same( array(), $endpoint->translations( new WP_REST_Request( array( 'source_post_id' => 10 ) ) )->get_data()['translations'] );
+		assert_same( 'invalid_post_type 400', error_of( $endpoint->translate( translate_request( 10, 'en' ) ) ) );
+		assert_same( array(), $calls );
+	}
+);
+
+test(
 	'rest: tells why the translation failed',
 	function (): void {
 		a_translated_page();

@@ -4,7 +4,7 @@ Tags: polylang, translation, deepl, multilingual, machine-translation
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.4
-Stable tag: 2.1.0
+Stable tag: 2.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -50,6 +50,12 @@ In Polylang's Languages sidebar of the block editor, under Polylang's own list o
 
 The section is shown when the page is in the site's default language, has at least one translation you may edit, is of a post type Polylang translates, and Polylang Pro's machine translation is enabled with a working key.
 
+= Can a post type be left out? =
+
+Yes. A plugin that translates its own post type returns false from the filter `circleone_polylang_retranslate_supports_post_type`, which gets `true` and the post type:
+
+`add_filter( 'circleone_polylang_retranslate_supports_post_type', fn( $supported, $post_type ) => 'my_type' === $post_type ? false : $supported, 10, 2 );`
+
 = Why are the buttons disabled? =
 
 The editor has unsaved changes. The translation is made from the saved version of the page, so save first.
@@ -63,6 +69,9 @@ Yes, for the page itself. The translated title, excerpt and content are replaced
 Install this plugin and delete the old one. There are no settings or stored data to move. The REST namespace is now `circleone-polylang-retranslate/v1`.
 
 == Changelog ==
+
+= 2.2.0 =
+* A plugin that makes the translations of its own post type itself can leave the type out with the filter `circleone_polylang_retranslate_supports_post_type`. The section is then not shown in the editor of that type and the REST API refuses it. CircleOne DataHub-matkailukohteet 0.6.1 does this for its kohteet.
 
 = 2.1.0 =
 * The "Re-translate" section is now in Polylang's Languages sidebar, under Polylang's list of translations, so that everything about translations is in one place. The panel in the document settings is gone.

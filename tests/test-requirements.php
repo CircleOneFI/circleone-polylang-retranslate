@@ -29,3 +29,20 @@ test(
 		assert_same( false, is_post_editor( null ) );
 	}
 );
+
+test(
+	'requirements: a plugin that translates its own post type keeps it out of the editor',
+	function (): void {
+		WP_Stub::$translated_types = array( 'page', 'kohde' );
+		$editor                    = static fn( string $type ): object => (object) array(
+			'base'      => 'post',
+			'post_type' => $type,
+		);
+		assert_same( true, is_post_editor( $editor( 'kohde' ) ), 'before the plugin says so' );
+
+		add_filter( 'circleone_polylang_retranslate_supports_post_type', static fn( bool $supported, string $type ): bool => 'kohde' === $type ? false : $supported, 10, 2 );
+
+		assert_same( false, is_post_editor( $editor( 'kohde' ) ) );
+		assert_same( true, is_post_editor( $editor( 'page' ) ), 'other types are not touched' );
+	}
+);

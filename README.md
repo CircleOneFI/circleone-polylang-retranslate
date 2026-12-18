@@ -1,17 +1,17 @@
 # CircleOne Polylang-uudelleenkäännös
 
-WordPress-lisäosa, jolla sivun olemassa olevat käännökset käännetään uudelleen yhdellä painalluksella. Kun päivität suomenkielistä sivua, saat muutokset muille kielille lohkoeditorin sivupalkista ilman, että käännöksiä tarvitsee avata yksitellen.
+WordPress-lisäosa, jolla sivun olemassa olevat käännökset käännetään uudelleen yhdellä painalluksella. Kun päivität suomenkielistä sivua, saat muutokset muille kielille Polylangin kielisivupalkista ilman, että käännöksiä tarvitsee avata yksitellen.
 
 Lisäosa käyttää Polylang Pron omaa konekäännöstä (DeepL). Polylang Pro konekääntää vain silloin, kun uusi käännös luodaan. Tämä lisäosa tekee saman olemassa olevalle käännökselle.
 
-![Uudelleenkäännä-paneeli lohkoeditorin sivupalkissa](assets/screenshot.png)
+![Uudelleenkäännä-osio lohkoeditorin sivupalkissa](assets/screenshot.png)
 
 ## Käyttö
 
 1. Lataa `circleone-polylang-retranslate.zip` [uusimmasta julkaisusta](https://github.com/CircleOneFI/circleone-polylang-retranslate/releases/latest) ja asenna se WordPressin lisäosahallinnasta.
 2. Aktivoi lisäosa. Asetuksia ei ole.
 3. Avaa oletuskielinen sivu tai artikkeli lohkoeditorissa ja tallenna muutoksesi.
-4. Avaa sivupalkista paneeli **Uudelleenkäännä**. Paneelissa on rivi jokaiselle kielelle, jolla sivulla on jo käännös.
+4. Avaa Polylangin kielisivupalkki editorin työkalurivin käännöskuvakkeesta. Osio **Uudelleenkäännä** on sivupalkin lopussa Polylangin oman käännösluettelon alla. Osiossa on rivi jokaiselle kielelle, jolla sivulla on jo käännös.
 5. Paina kielen kohdalla **Uudelleenkäännä** tai käännä kaikki kielet peräkkäin painikkeella **Käännä kaikki uudelleen**.
 
 Lisäosa kysyy varmistuksen ennen käännöstä, koska käännös korvaa aiemman käännöksen sisällön. Kielen nimen vieressä oleva linkki avaa käännöksen muokattavaksi uuteen välilehteen.
@@ -22,7 +22,7 @@ Lisäosa kysyy varmistuksen ennen käännöstä, koska käännös korvaa aiemman
 | PHP | 8.4 tai uudempi |
 | Polylang Pro | 3.8 tai uudempi, konekäännös käytössä ja DeepL-avain asetettu |
 
-Paneeli näkyy vain, kun kaikki nämä ehdot täyttyvät:
+Osio näkyy vain, kun kaikki nämä ehdot täyttyvät:
 
 - sivu on sivuston oletuskielellä
 - sivulla on vähintään yksi käännös, jota saat muokata
@@ -35,7 +35,7 @@ Lisäosa kääntää uudelleen sivun otsikon, otteen ja sisällön. Käännös t
 
 **Vain sivu itse käännetään.** Sivuun liitettyä sisältöä ei lähetetä käännettäväksi, eikä sen käännöksiä muuteta. Liitettyä sisältöä ovat sivun kategoriat ja avainsanat, sisällön kuvat (kun Polylang kääntää mediatiedostot), synkronoidut lohkomallit ja navigaatiolohkojen valikot. Niillä on omat käännöksensä, jotka on usein korjattu käsin.
 
-**Käännös tehdään tallennetusta versiosta.** Kun editorissa on tallentamattomia muutoksia, painikkeet ovat poissa käytöstä ja paneeli pyytää tallentamaan ensin.
+**Käännös tehdään tallennetusta versiosta.** Kun editorissa on tallentamattomia muutoksia, painikkeet ovat poissa käytöstä ja osio pyytää tallentamaan ensin.
 
 **Käännös korvaa käsin tehdyt korjaukset.** Koko sivu käännetään joka kerta alusta. Aiemman käännöksen saa takaisin WordPressin versiohistoriasta, jos sisältötyypillä on versiot käytössä.
 
@@ -43,14 +43,15 @@ Lisäosa kääntää uudelleen sivun otsikon, otteen ja sisällön. Käännös t
 
 - Käännös tehdään vain oletuskielestä muihin kieliin. Käännöstä ei voi kääntää takaisin, joten alkuperäinen sivu ei voi korvautua.
 - Uutta käännöstä lisäosa ei luo. Se tehdään Polylangissa kuten ennenkin.
-- Paneeli on vain lohkoeditorissa.
+- Osio on vain lohkoeditorissa.
+- Polylangin sivupalkissa ei ole paikkaa toisen lisäosan osiolle, joten lisäosa lisää osion sivupalkin loppuun itse sivupalkin tunnisteen perusteella. Jos Polylang muuttaa sivupalkkiaan, osio ei näy ennen lisäosan päivitystä.
 - Jos käännös on Polylangissa synkronoitu lähdesivun kanssa, Polylang purkaa synkronoinnin, kun käännös korvataan konekäännöksellä.
 - Jokainen käännös kuluttaa DeepL-merkkejä koko sivun verran.
 - Lisäosa käyttää Polylang Pron sisäisiä luokkia, jotka eivät ole julkista rajapintaa. Uusi Polylang Pron versio voi siksi vaatia lisäosan päivityksen. Kutsut ovat yhdessä tiedostossa, `includes/class-retranslator.php`.
 
 ## REST-rajapinta
 
-Paneeli käyttää kahta reittiä nimiavaruudessa `circleone-polylang-retranslate/v1`. Molemmat vaativat kirjautuneen käyttäjän, jolla on oikeus muokata lähdesivua.
+Osio käyttää kahta reittiä nimiavaruudessa `circleone-polylang-retranslate/v1`. Molemmat vaativat kirjautuneen käyttäjän, jolla on oikeus muokata lähdesivua.
 
 | Reitti | Parametrit | Palauttaa |
 |---|---|---|
@@ -88,7 +89,7 @@ Tämä lisäosa jatkaa aiempaa Polylang Re-translate -lisäosaa (versiot 1.x). A
 Versiossa 2.0.0 muuttui kolme asiaa, jotka kannattaa tietää:
 
 - Liitettyä sisältöä ei enää käännetä uudelleen sivun mukana. Versiot 1.x käänsivät sen ja korvasivat samalla sen käännökset.
-- Paneeli toimii Polylang Pro 3.9:ssä. Polylang ei enää anna editorille kenttää, josta versioiden 1.x paneeli luki käännökset, joten vanha paneeli ei näy.
+- Lisäosa toimii Polylang Pro 3.9:ssä. Polylang ei enää anna editorille kenttää, josta versioiden 1.x paneeli luki käännökset, joten vanha paneeli ei näy.
 - REST-nimiavaruus on `circleone-polylang-retranslate/v1`. Aiempi oli `pll-retranslate/v1`.
 
 ## Kehitys
@@ -97,13 +98,13 @@ Testit eivät tarvitse WordPressiä eivätkä asennettavia riippuvuuksia:
 
 ```bash
 php -d error_reporting=E_ALL tests/run.php   # PHP: REST-reitit, liitetyn sisällön rajaus, käännöstiedostot, päivitykset
-node tests/panel.test.js                     # editorin paneeli
+node tests/panel.test.js                     # editorin osio
 bin/build-zip.sh                             # asennettava circleone-polylang-retranslate.zip
 ```
 
 Käyttöliittymän tekstit kirjoitetaan koodiin englanniksi, ja suomennos on `languages`-kansiossa. Kun lisäät tai muutat tekstiä, päivitä `.pot`-, `.po`- ja `.json`-tiedostot ja käännä `.mo`-tiedosto komennolla `msgfmt -o languages/circleone-polylang-retranslate-fi.mo languages/circleone-polylang-retranslate-fi.po`. Testit huomauttavat, jos jokin tiedosto jää jälkeen.
 
-Julkaisu tehdään työntämällä tagi muotoa `v2.0.1`. Julkaisun työnkulku tarkistaa, että tagi vastaa lisäosan otsakkeen versiota, `VERSION`-vakiota ja `readme.txt`:n kohtaa `Stable tag`, ajaa testit, rakentaa zip-tiedoston ja ottaa julkaisutiedot `readme.txt`:n muutoslokista.
+Julkaisu tehdään työntämällä tagi muotoa `v2.1.0`. Julkaisun työnkulku tarkistaa, että tagi vastaa lisäosan otsakkeen versiota, `VERSION`-vakiota ja `readme.txt`:n kohtaa `Stable tag`, ajaa testit, rakentaa zip-tiedoston ja ottaa julkaisutiedot `readme.txt`:n muutoslokista.
 
 ## Lisenssi
 

@@ -4,7 +4,7 @@ Tags: polylang, translation, deepl, multilingual, machine-translation
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.4
-Stable tag: 2.0.1
+Stable tag: 2.1.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -12,7 +12,7 @@ Re-translates the existing translations of a page with one click in the block ed
 
 == Description ==
 
-Polylang Pro machine translates a page when a new translation is created. This plugin does the same for a translation that already exists: when you have updated a page in the default language, the "Re-translate" panel in the block editor sidebar brings the change to the other languages, one language at a time or all of them in a row.
+Polylang Pro machine translates a page when a new translation is created. This plugin does the same for a translation that already exists: when you have updated a page in the default language, the "Re-translate" section in Polylang's Languages sidebar of the block editor brings the change to the other languages, one language at a time or all of them in a row.
 
 What is translated:
 
@@ -36,15 +36,19 @@ Requirements:
 
 1. Download `circleone-polylang-retranslate.zip` from the latest release at https://github.com/CircleOneFI/circleone-polylang-retranslate/releases and install it in Plugins > Add New > Upload Plugin.
 2. Activate the plugin. There are no settings.
-3. Open a page in the default language in the block editor, save it and open the "Re-translate" panel in the sidebar.
+3. Open a page in the default language in the block editor, save it and open Polylang's Languages sidebar. The "Re-translate" section is under Polylang's list of translations.
 
 Updates come from the GitHub releases and show up on the WordPress Updates page like any other plugin update.
 
 == Frequently Asked Questions ==
 
-= Why don't I see the Re-translate panel? =
+= Where is the Re-translate section? =
 
-The panel is shown when the page is in the site's default language, has at least one translation you may edit, is of a post type Polylang translates, and Polylang Pro's machine translation is enabled with a working key.
+In Polylang's Languages sidebar of the block editor, under Polylang's own list of translations. Until version 2.1.0 it was a panel in the document settings.
+
+= Why don't I see the Re-translate section? =
+
+The section is shown when the page is in the site's default language, has at least one translation you may edit, is of a post type Polylang translates, and Polylang Pro's machine translation is enabled with a working key.
 
 = Why are the buttons disabled? =
 
@@ -59,6 +63,9 @@ Yes, for the page itself. The translated title, excerpt and content are replaced
 Install this plugin and delete the old one. There are no settings or stored data to move. The REST namespace is now `circleone-polylang-retranslate/v1`.
 
 == Changelog ==
+
+= 2.1.0 =
+* The "Re-translate" section is now in Polylang's Languages sidebar, under Polylang's list of translations, so that everything about translations is in one place. The panel in the document settings is gone.
 
 = 2.0.1 =
 * A successful translation is no longer reported as failed with Polylang Pro 3.9. Polylang 3.9 returns the number of characters DeepL billed with the result, and the plugin took that notice for an error although the translation was saved.

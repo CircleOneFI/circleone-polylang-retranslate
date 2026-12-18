@@ -1,10 +1,16 @@
 /**
- * The "Re-translate" panel of the block editor sidebar.
+ * The "Re-translate" section of the block editor, in Polylang's Languages
+ * sidebar under Polylang's own list of translations.
  *
  * Shown for a page in the default language that has translations. Each
  * translation can be translated again from the page, one language at a time
  * or all of them in a row. The translation is made on the server from the
  * saved version of the page, so the buttons wait until the page is saved.
+ *
+ * Polylang's sidebar has no place for a section of another plugin, only for
+ * single icon buttons, which do not tell an editor what they do. The section
+ * is therefore put on the page as the last part of that sidebar when it is
+ * open.
  *
  * @package CircleOne\PolylangRetranslate
  */
@@ -20,7 +26,7 @@
 	var Button = wp.components.Button;
 	var Notice = wp.components.Notice;
 	var Spinner = wp.components.Spinner;
-	var PluginDocumentSettingPanel = wp.editor.PluginDocumentSettingPanel;
+	var createPortal = wp.element.createPortal;
 	var apiFetch = wp.apiFetch;
 	var __ = wp.i18n.__;
 	var sprintf = wp.i18n.sprintf;
@@ -30,13 +36,71 @@
 	/** Milliseconds between two languages when all are translated. */
 	var PAUSE = 1000;
 
+	/** Polylang's Languages sidebar, as the editor names it: plugin/sidebar. */
+	var SIDEBAR = 'polylang-sidebar/polylang-sidebar';
+
+	/** How often and how long the open sidebar is looked for on the page. */
+	var LOOK_EVERY = 250;
+	var LOOK_TIMES = 120;
+
+	/**
+	 * The place of the section on the page: a part of its own at the end of
+	 * Polylang's sidebar, in the form of the editor's sidebar parts.
+	 *
+	 * @param {number} postId The page in the editor: another page has another sidebar.
+	 * @return {Element|null} The place, or null while Polylang's sidebar is not open.
+	 */
+	function usePlace( postId ) {
+		var isOpen = useSelect( function ( select ) {
+			return select( 'core/interface' ).getActiveComplementaryArea( 'core' ) === SIDEBAR;
+		}, [] );
+
+		var placeHook = useState( null );
+		var place = placeHook[ 0 ];
+		var setPlace = placeHook[ 1 ];
+
+		useEffect(
+			function () {
+				if ( ! isOpen ) {
+					setPlace( null );
+					return;
+				}
+
+				var node = document.createElement( 'div' );
+				node.className = 'components-panel__body is-opened circleone-retranslate';
+				var looked = 0;
+				var timer = null;
+
+				// The editor may draw the sidebar a moment after it is opened.
+				( function attach() {
+					var sidebar = document.getElementById( SIDEBAR.replace( '/', ':' ) );
+					var panel = sidebar && sidebar.querySelector( '.components-panel' );
+					if ( panel ) {
+						panel.appendChild( node );
+						setPlace( node );
+					} else if ( ++looked < LOOK_TIMES ) {
+						timer = setTimeout( attach, LOOK_EVERY );
+					}
+				} )();
+
+				return function () {
+					clearTimeout( timer );
+					node.remove();
+				};
+			},
+			[ isOpen, postId ]
+		);
+
+		return place;
+	}
+
 	function pause( ms ) {
 		return new Promise( function ( resolve ) {
 			setTimeout( resolve, ms );
 		} );
 	}
 
-	function RetranslatePanel() {
+	function RetranslateSection() {
 		var editor = useSelect( function ( select ) {
 			var store = select( 'core/editor' );
 			return {
@@ -67,6 +131,8 @@
 		var progress = progressHook[ 0 ];
 		var setProgress = progressHook[ 1 ];
 
+		var place = usePlace( postId );
+
 		useEffect(
 			function () {
 				var current = true;
@@ -93,7 +159,7 @@
 		);
 
 		// The server lists translations only for a page that can be a source.
-		if ( ! translations || translations.length === 0 ) {
+		if ( ! translations || translations.length === 0 || ! place ) {
 			return null;
 		}
 
@@ -201,13 +267,15 @@
 			} );
 		var isDisabled = isTranslating || isDirty || isSaving;
 
-		return el(
-			PluginDocumentSettingPanel,
-			{
-				name: 'circleone-retranslate',
-				title: __( 'Re-translate', 'circleone-polylang-retranslate' ),
-				icon: 'translation',
-			},
+		var section = el(
+			'div',
+			null,
+			// A heading like those of Polylang above it: "Language", "Translations".
+			el(
+				'p',
+				{ style: { marginTop: 0, marginBottom: '8px' } },
+				el( 'strong', null, __( 'Re-translate', 'circleone-polylang-retranslate' ) )
+			),
 			el(
 				'p',
 				{ style: { fontSize: '12px', color: '#757575', marginTop: 0, marginBottom: '12px' } },
@@ -354,10 +422,11 @@
 				);
 			} )
 		);
+
+		return createPortal( section, place );
 	}
 
 	wp.plugins.registerPlugin( 'circleone-retranslate', {
-		render: RetranslatePanel,
-		icon: 'translation',
+		render: RetranslateSection,
 	} );
 } )();

@@ -79,22 +79,46 @@ class WP_Term {
 }
 
 class WP_Error {
-	public function __construct(
-		private string $code = '',
-		private string $message = '',
-		private mixed $data = null,
-	) {}
+	/** @var array<string, list<string>> */
+	private array $messages = array();
+	/** @var array<string, mixed> */
+	private array $data = array();
+
+	public function __construct( string $code = '', string $message = '', mixed $data = null ) {
+		if ( '' !== $code ) {
+			$this->add( $code, $message, $data );
+		}
+	}
+
+	public function add( string $code, string $message, mixed $data = null ): void {
+		$this->messages[ $code ][] = $message;
+		if ( null !== $data ) {
+			$this->data[ $code ] = $data;
+		}
+	}
+
+	public function has_errors(): bool {
+		return array() !== $this->messages;
+	}
+
+	public function get_error_codes(): array {
+		return array_keys( $this->messages );
+	}
 
 	public function get_error_code(): string {
-		return $this->code;
+		return (string) ( array_key_first( $this->messages ) ?? '' );
 	}
 
-	public function get_error_message(): string {
-		return $this->message;
+	public function get_error_messages( string $code = '' ): array {
+		return '' === $code ? array_merge( ...array_values( $this->messages ) ) : ( $this->messages[ $code ] ?? array() );
 	}
 
-	public function get_error_data(): mixed {
-		return $this->data;
+	public function get_error_message( string $code = '' ): string {
+		return (string) ( $this->messages[ '' === $code ? $this->get_error_code() : $code ][0] ?? '' );
+	}
+
+	public function get_error_data( string $code = '' ): mixed {
+		return $this->data[ '' === $code ? $this->get_error_code() : $code ] ?? null;
 	}
 }
 

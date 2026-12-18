@@ -4,7 +4,7 @@ Tags: polylang, translation, deepl, multilingual, machine-translation
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.4
-Stable tag: 2.0.0
+Stable tag: 2.0.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -59,6 +59,9 @@ Yes, for the page itself. The translated title, excerpt and content are replaced
 Install this plugin and delete the old one. There are no settings or stored data to move. The REST namespace is now `circleone-polylang-retranslate/v1`.
 
 == Changelog ==
+
+= 2.0.1 =
+* A successful translation is no longer reported as failed with Polylang Pro 3.9. Polylang 3.9 returns the number of characters DeepL billed with the result, and the plugin took that notice for an error although the translation was saved.
 
 = 2.0.0 =
 * Only the page itself is translated again. Until now the categories, tags, images, synced patterns and navigation menus the page links to were translated again as well, which overwrote their translations.

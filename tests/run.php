@@ -39,6 +39,7 @@ function assert_contains( string $needle, string $haystack ): void {
 
 require __DIR__ . '/test-requirements.php';
 require __DIR__ . '/test-linked-items.php';
+require __DIR__ . '/test-retranslator.php';
 require __DIR__ . '/test-rest.php';
 require __DIR__ . '/test-translations.php';
 require __DIR__ . '/test-updater.php';

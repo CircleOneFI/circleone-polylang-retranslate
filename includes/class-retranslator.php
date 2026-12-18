@@ -67,13 +67,37 @@ final class Retranslator {
 			}
 		);
 
-		$translated = $processor->translate( $container );
-		if ( $translated->has_errors() ) {
-			return $translated;
+		$failure = self::failure( $processor->translate( $container ) );
+		if ( null !== $failure ) {
+			return $failure;
 		}
 
-		$saved = $processor->save( $container );
+		return self::failure( $processor->save( $container ) );
+	}
 
-		return $saved->has_errors() ? $saved : null;
+	/**
+	 * What went wrong according to Polylang's result, or null when nothing
+	 * did. Polylang reports notices in the same WP_Error as errors: since 3.9
+	 * a successful translation carries the number of characters DeepL billed.
+	 * The type of an entry is its data, and an entry without a type is an
+	 * error, as in Polylang's own pll_add_notice().
+	 *
+	 * @param WP_Error $result What Polylang's processor returned.
+	 * @return WP_Error|null The errors of the result under its first error code.
+	 */
+	public static function failure( WP_Error $result ): ?WP_Error {
+		$code     = '';
+		$messages = array();
+
+		foreach ( $result->get_error_codes() as $entry ) {
+			$type = $result->get_error_data( $entry );
+			if ( is_string( $type ) && '' !== $type && 'error' !== $type ) {
+				continue;
+			}
+			$code     = '' === $code ? (string) $entry : $code;
+			$messages = array_merge( $messages, $result->get_error_messages( $entry ) );
+		}
+
+		return '' === $code ? null : new WP_Error( $code, implode( ' ', $messages ) );
 	}
 }

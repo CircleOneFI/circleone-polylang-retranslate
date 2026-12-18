@@ -1,0 +1,9 @@
+# macOS
+.DS_Store
+
+# Build output
+*.zip
+dist/
+
+# Logs
+*.log

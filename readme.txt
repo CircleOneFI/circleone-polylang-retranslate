@@ -1,0 +1,92 @@
+=== CircleOne Polylang-uudelleenkäännös ===
+Contributors: teemujonkkari
+Tags: polylang, translation, deepl, multilingual, machine-translation
+Requires at least: 7.2
+Tested up to: 7.2
+Requires PHP: 8.4
+Stable tag: 2.0.0
+License: GPLv2 or later
+License URI: https://www.gnu.org/licenses/gpl-2.0.html
+
+Re-translates the existing translations of a page with one click in the block editor, using Polylang Pro's machine translation (DeepL).
+
+== Description ==
+
+Polylang Pro machine translates a page when a new translation is created. This plugin does the same for a translation that already exists: when you have updated a page in the default language, the "Re-translate" panel in the block editor sidebar brings the change to the other languages, one language at a time or all of them in a row.
+
+What is translated:
+
+* The title, the excerpt and the content of the page. The translation is saved over the existing translation, which keeps its status.
+* Only the page itself. The categories, tags, images, synced patterns and navigation menus the page links to are not sent to be translated, and their translations are not changed.
+* The saved version of the page. While the editor has unsaved changes the buttons are disabled.
+
+Good to know:
+
+* The translation replaces corrections made by hand. The earlier translation can be restored from the WordPress revisions when the post type has them.
+* A page is translated only from the default language to the other languages, and only into languages it already has a translation in.
+* Every translation uses DeepL characters for the whole page.
+* The plugin calls internal classes of Polylang Pro, so a new Polylang Pro may need a new version of the plugin.
+
+Requirements:
+
+* Polylang Pro 3.8 or newer
+* Machine translation enabled in Polylang Pro, with a working DeepL key
+
+== Installation ==
+
+1. Download `circleone-polylang-retranslate.zip` from the latest release at https://github.com/CircleOneFI/circleone-polylang-retranslate/releases and install it in Plugins > Add New > Upload Plugin.
+2. Activate the plugin. There are no settings.
+3. Open a page in the default language in the block editor, save it and open the "Re-translate" panel in the sidebar.
+
+Updates come from the GitHub releases and show up on the WordPress Updates page like any other plugin update.
+
+== Frequently Asked Questions ==
+
+= Why don't I see the Re-translate panel? =
+
+The panel is shown when the page is in the site's default language, has at least one translation you may edit, is of a post type Polylang translates, and Polylang Pro's machine translation is enabled with a working key.
+
+= Why are the buttons disabled? =
+
+The editor has unsaved changes. The translation is made from the saved version of the page, so save first.
+
+= Will this overwrite my existing translations? =
+
+Yes, for the page itself. The translated title, excerpt and content are replaced with a new machine translation, and a confirmation is asked first. Content the page links to keeps its translations.
+
+= I used Polylang Re-translate 1.x. How do I move to this plugin? =
+
+Install this plugin and delete the old one. There are no settings or stored data to move. The REST namespace is now `circleone-polylang-retranslate/v1`.
+
+== Changelog ==
+
+= 2.0.0 =
+* Only the page itself is translated again. Until now the categories, tags, images, synced patterns and navigation menus the page links to were translated again as well, which overwrote their translations.
+* The buttons are disabled while the editor has unsaved changes, because the translation is made from the saved version of the page.
+* Works with Polylang Pro 3.9. The panel now reads the translations from the plugin's own REST route: Polylang no longer gives the editor the field the panel used, so the panel was not shown.
+* Only a post in the default language can be translated again, through the REST API as well.
+* The link to a translation works when WordPress is installed in a subfolder.
+* "All translations updated" is shown only when every language succeeded.
+* The panel script is loaded only in the editor of a post type Polylang translates.
+* Updates from GitHub releases.
+* The plugin is now CircleOne Polylang-uudelleenkäännös in the folder `circleone-polylang-retranslate`. The REST namespace is `circleone-polylang-retranslate/v1`.
+* Requires Polylang Pro 3.8, WordPress 7.2 and PHP 8.4.
+* License changed from GPL-3.0-or-later to GPL-2.0-or-later.
+
+= 1.1.1 =
+* Keep plugin name in English across all translations
+* Exclude assets folder from release zip
+
+= 1.1.0 =
+* Add "Re-translate All" button for bulk translation
+* Add external link icon to open translation editor in new tab
+* Sequential translation with 1 second delay to avoid API rate limits
+* Progress indicator for bulk translations
+
+= 1.0.1 =
+* Add Finnish translations
+* Improve dependency notice with Polylang Pro link
+* Fix translation loading for JavaScript strings
+
+= 1.0.0 =
+* First version.

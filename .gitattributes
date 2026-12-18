@@ -1,0 +1,9 @@
+# Development files that do not belong in the plugin zip (bin/build-zip.sh).
+/.editorconfig  export-ignore
+/.gitattributes export-ignore
+/.github        export-ignore
+/.gitignore     export-ignore
+/README.md      export-ignore
+/assets         export-ignore
+/bin            export-ignore
+/tests          export-ignore

@@ -1,0 +1,18 @@
+# Version updates for the GitHub Actions the workflows use, which are this
+# repository's only dependencies. A new version is proposed two days after it
+# was published at the earliest, so a bad release has time to be noticed.
+#
+# The cooldown does not delay security updates. Those come from the repository
+# settings (Dependabot alerts and Dependabot security updates) and are opened
+# as soon as an advisory is published.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    cooldown:
+      default-days: 2
+    commit-message:
+      prefix: chore
+      include: scope

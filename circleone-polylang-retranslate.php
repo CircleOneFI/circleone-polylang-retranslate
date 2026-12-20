@@ -3,7 +3,7 @@
  * Plugin Name:       CircleOne Polylang Re-translate
  * Plugin URI:        https://github.com/CircleOneFI/circleone-polylang-retranslate
  * Description:       Re-translates the existing translations of a page with one click in the block editor, using Polylang Pro's machine translation (DeepL). Requires Polylang Pro 3.8 or newer with machine translation enabled.
- * Version:           2.3.0
+ * Version:           2.4.0
  * Requires at least: 7.2
  * Requires PHP:      8.4
  * Author:            CircleOne
@@ -36,12 +36,12 @@ use WP_Syntex\Polylang_Pro\Modules\Machine_Translation\Services\Service_Interfac
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION = '2.3.0';
+const VERSION = '2.4.0';
 
 /** GitHub repository whose releases the plugin updates from. */
 const GITHUB_REPO = 'CircleOneFI/circleone-polylang-retranslate';
 
-/** Oldest Polylang Pro with the filters that keep linked content out of a translation. */
+/** Oldest Polylang Pro with the filters the plugin listens to. */
 const MIN_POLYLANG = '3.8';
 
 const REST_NAMESPACE = 'circleone-polylang-retranslate/v1';
@@ -50,6 +50,9 @@ const REST_NAMESPACE = 'circleone-polylang-retranslate/v1';
 const SCRIPT_HANDLE = 'circleone-retranslate-panel';
 
 require_once __DIR__ . '/includes/class-github-updater.php';
+require_once __DIR__ . '/includes/class-blocks.php';
+require_once __DIR__ . '/includes/class-image-translations.php';
+require_once __DIR__ . '/includes/class-link-translations.php';
 require_once __DIR__ . '/includes/class-linked-items.php';
 require_once __DIR__ . '/includes/class-retranslator.php';
 require_once __DIR__ . '/includes/class-rest-endpoint.php';
@@ -116,12 +119,18 @@ function active_service( object $polylang ): ?Service_Interface {
 
 /**
  * Starts the plugin once Polylang is ready. Without a supported Polylang Pro
- * or an active machine translation the plugin adds nothing.
+ * the plugin adds nothing. Without an active machine translation it adds no
+ * re-translation, but the images and links of a copy still follow the
+ * language: Polylang copies a page to another language without a translation
+ * service.
  */
 function boot( object $polylang ): void {
 	if ( ! installed_polylang_supported() ) {
 		return;
 	}
+	Image_Translations::register();
+	( new Link_Translations() )->register();
+
 	$service = active_service( $polylang );
 	if ( null === $service ) {
 		return;

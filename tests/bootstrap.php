@@ -8,6 +8,10 @@
 
 define( 'ABSPATH', __DIR__ . '/' );
 
+/** The site has a Polylang Pro the plugin supports. */
+define( 'POLYLANG_PRO', true );
+define( 'POLYLANG_VERSION', '3.9.3' );
+
 /** Where the tests pretend the plugin is installed. */
 const TEST_PLUGIN_FILE = '/var/www/wp-content/plugins/circleone-polylang-retranslate/circleone-polylang-retranslate.php';
 
@@ -33,11 +37,21 @@ final class WP_Stub {
 	public static array $http = array();
 	/** Addresses wp_remote_get() was asked for. */
 	public static array $requests = array();
+	/** Post id => meta key => value. */
+	public static array $meta = array();
+	/** Post ids that are not published. */
+	public static array $drafts = array();
+	/** Post id => its address. An address in the list is the address of that post. */
+	public static array $permalinks = array();
+	/** Addresses url_to_postid() was asked for. */
+	public static array $lookups = array();
+	/** Language slug => the home page of the language. */
+	public static array $homes = array();
 
 	/**
 	 * Clears everything a test may have set. Hooks the plugin registered when
-	 * it was loaded stay; Polylang's export filters, which the plugin adds for
-	 * the time of one export, go.
+	 * it was loaded stay; Polylang's filters, which the plugin adds when it
+	 * starts or for the time of one export, go.
 	 */
 	public static function reset(): void {
 		self::$posts            = array();
@@ -54,8 +68,18 @@ final class WP_Stub {
 		self::$transients       = array();
 		self::$http             = array();
 		self::$requests         = array();
+		self::$meta             = array();
+		self::$drafts           = array();
+		self::$permalinks       = array();
+		self::$lookups          = array();
+		self::$homes            = array(
+			'fi' => 'https://example.test/',
+			'en' => 'https://example.test/en/',
+			'uk' => 'https://example.test/uk/',
+		);
 		foreach ( array_keys( self::$hooks ) as $hook ) {
-			if ( str_starts_with( $hook, 'pll_export_' ) || str_starts_with( $hook, 'circleone_polylang_retranslate_' ) ) {
+			$polylang = str_starts_with( $hook, 'pll_' ) && 'pll_init' !== $hook;
+			if ( $polylang || str_starts_with( $hook, 'circleone_polylang_retranslate_' ) ) {
 				unset( self::$hooks[ $hook ] );
 			}
 		}
@@ -71,6 +95,7 @@ class WP_Post {
 		public int $ID,
 		public string $post_title = '',
 		public string $post_type = 'page',
+		public string $post_content = '',
 	) {}
 }
 
@@ -185,6 +210,11 @@ function esc_html( string $text ): string {
 	return htmlspecialchars( $text, ENT_QUOTES );
 }
 
+/** Like WordPress, leaves what already is an entity as it is. */
+function esc_attr( string $text ): string {
+	return htmlspecialchars( $text, ENT_QUOTES, 'UTF-8', false );
+}
+
 function absint( mixed $value ): int {
 	return abs( (int) $value );
 }
@@ -250,6 +280,52 @@ function pll_get_post_translations( int $post_id ): array {
 		}
 	}
 	return isset( WP_Stub::$post_language[ $post_id ] ) ? array( WP_Stub::$post_language[ $post_id ] => $post_id ) : array();
+}
+
+function pll_get_post( int $post_id, string $lang = '' ): int {
+	return pll_get_post_translations( $post_id )[ $lang ] ?? 0;
+}
+
+function pll_home_url( string $lang = '' ): string {
+	return WP_Stub::$homes[ $lang ];
+}
+
+function get_post_meta( int $post_id, string $key = '', bool $single = false ): mixed {
+	return WP_Stub::$meta[ $post_id ][ $key ] ?? '';
+}
+
+function get_post_status( int $post_id ): string|false {
+	return in_array( $post_id, WP_Stub::$drafts, true ) ? 'draft' : 'publish';
+}
+
+function get_permalink( int $post_id ): string|false {
+	return WP_Stub::$permalinks[ $post_id ] ?? false;
+}
+
+function url_to_postid( string $url ): int {
+	WP_Stub::$lookups[] = $url;
+	return (int) array_search( $url, WP_Stub::$permalinks, true );
+}
+
+function wp_get_upload_dir(): array {
+	return array( 'baseurl' => 'https://example.test/wp-content/uploads' );
+}
+
+/*
+ * Parsing a page into blocks and writing the blocks back is WordPress's
+ * work. In the tests the content of a page that has blocks is the blocks as
+ * JSON.
+ */
+function has_blocks( string $content ): bool {
+	return str_starts_with( $content, '[' );
+}
+
+function parse_blocks( string $content ): array {
+	return json_decode( $content, true, 512, JSON_THROW_ON_ERROR );
+}
+
+function serialize_blocks( array $blocks ): string {
+	return json_encode( $blocks, JSON_THROW_ON_ERROR | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE );
 }
 
 function plugin_basename( string $file ): string {

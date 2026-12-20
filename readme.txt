@@ -4,7 +4,7 @@ Tags: polylang, translation, deepl, multilingual, machine-translation
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.4
-Stable tag: 2.3.0
+Stable tag: 2.4.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -18,6 +18,8 @@ What is translated:
 
 * The title, the excerpt and the content of the page. The translation is saved over the existing translation, which keeps its status.
 * Only the page itself. The categories, tags, images, synced patterns and navigation menus the page links to are not sent to be translated, and their translations are not changed.
+* Images in the content point to their own translations. A GenerateBlocks image in a translation uses the image's translation in that language and its alt text, when Polylang translates media. The images themselves are still not translated again: their translations and alt texts are read, never written.
+* Links in the content point to the translations of the pages they link to. A link to a page or a post that has a published translation in the language is changed to it, and a link to the home page to the home page of the language. A link to a page without a published translation, to a page in another language than the source page, to an archive, to another site, to a file, and a `mailto:`, `tel:` or `#` link is left as it is. A relative link stays relative, an absolute link stays absolute, and the query string and the fragment are kept.
 * The saved version of the page. While the editor has unsaved changes the buttons are disabled.
 
 Good to know:
@@ -25,12 +27,14 @@ Good to know:
 * The translation replaces corrections made by hand. The earlier translation can be restored from the WordPress revisions when the post type has them.
 * A page is translated only from the default language to the other languages, and only into languages it already has a translation in.
 * Every translation uses DeepL characters for the whole page.
+* Images and links follow the language in every copy Polylang makes, also in a new translation made in Polylang and when machine translation is off. A page does not look different depending on which button made it.
+* Links are changed in block content only.
 * The plugin calls internal classes of Polylang Pro, so a new Polylang Pro may need a new version of the plugin.
 
 Requirements:
 
 * Polylang Pro 3.8 or newer
-* Machine translation enabled in Polylang Pro, with a working DeepL key
+* Machine translation enabled in Polylang Pro, with a working DeepL key, for translating a page again
 
 == Installation ==
 
@@ -69,6 +73,11 @@ Yes, for the page itself. The translated title, excerpt and content are replaced
 Install this plugin and delete the old one. There are no settings or stored data to move. The REST namespace is now `circleone-polylang-retranslate/v1`.
 
 == Changelog ==
+
+= 2.4.0 =
+* A GenerateBlocks image in a translation points to the image's own translation and has its alt text. Until now a translation kept the image and the alt text of the source language, so an English page read Finnish alt texts to a screen reader. Polylang does not know the image block of GenerateBlocks.
+* A link in the content of a translation points to the translation of the page or post it links to, when that page has a published translation in the language. A link to the home page points to the home page of the language. Until now the links of an English page led to Finnish pages.
+* Both are in force for every copy Polylang makes: a re-translation, a new translation made in Polylang and a synchronized page. They work also when machine translation is off.
 
 = 2.3.0 =
 * The plugin's name and description are written in English and shipped with a Finnish translation. A user whose language is Finnish still sees "CircleOne Polylang-uudelleenkäännös" and the Finnish description in the plugin list. Others see "CircleOne Polylang Re-translate" and an English description.

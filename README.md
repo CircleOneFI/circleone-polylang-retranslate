@@ -35,14 +35,50 @@ The plugin re-translates the title, the excerpt and the content of the page. The
 
 **Only the page itself is translated.** Content the page links to is not sent to be translated, and its translations are not changed. Linked content is the categories and tags of the page, the images in its content (when Polylang translates media), synced patterns and the menus of navigation blocks. They have translations of their own, which have often been corrected by hand.
 
+**Images and links in the content follow the language.** In the translation an image points to its own translation in that language and has the alt text of that translation, and a link to another page of the site points to the translation of that page. The images themselves are still not translated again: their translations and alt texts are read, never written. See [Images and links follow the language](#images-and-links-follow-the-language).
+
 **The translation is made from the saved version.** While the editor has unsaved changes, the buttons are disabled and the section asks you to save first.
 
 **The translation replaces corrections made by hand.** The whole page is translated from the start every time. The earlier translation can be restored from the WordPress revisions, if the post type has revisions.
+
+## Images and links follow the language
+
+Polylang copies the content of a page to another language whenever a translation is made. On the way it swaps what it knows to the translations: the images of core blocks, synced patterns, the fields of ACF blocks. The plugin adds two things to that step.
+
+This part is in force for every copy Polylang makes, not only for a re-translation: a new translation made in Polylang comes out the same, and so does a synchronized page. A page does not look different depending on which button made it. It needs no machine translation, so it works also when machine translation is off.
+
+### GenerateBlocks images
+
+Polylang does not know the image block of GenerateBlocks, so a translation used to keep the image and the alt text of the source language. Now, when Polylang translates media:
+
+- The image points to its translation in the language of the page. If the image has no translation yet, Polylang makes one, as it does for the image of a core block.
+- The alt text of that translation replaces the alt text in the content. If the translation has no alt text, the content keeps its own.
+- A decorative image, whose alt text is empty in the content, stays decorative. An alt text from a GenerateBlocks dynamic tag and an image added from a URL are left as they are.
+
+When Polylang does not translate media, nothing is changed.
+
+### Links
+
+Polylang does not change the links in the content, so a link on an English page used to lead to a Finnish page. Now a link in the content of any block points to the translation of the page or post it links to.
+
+| Link | In the translation |
+|---|---|
+| To a page or a post that has a published translation in the language | Points to the translation |
+| To the home page | Points to the home page of the language |
+| To a page or a post without a published translation in the language | As it was |
+| To a page that is not in the language of the source page, for example a Finnish page that links to an English page on purpose | As it was |
+| To the archive of a category, a tag, a post type or a date | As it was |
+| To another site, to a file in the uploads folder, `mailto:`, `tel:`, `#` | As it was |
+
+The form of the link is kept. A link that starts with `/` stays relative and a link with the address of the site stays absolute, and the query string and the fragment follow as they were.
+
+A link is changed only when there is a published page to go to. When the translation of the linked page is published later, translate the page with the link again.
 
 ## Limitations
 
 - A page is translated only from the default language to the other languages. A translation cannot be translated back, so the original page cannot be replaced.
 - The plugin does not create a new translation. That is done in Polylang as before.
+- Links are changed in block content only. Polylang gives the plugin the blocks of a copy, and content written in the classic editor has none.
 - The section is only in the block editor.
 - Polylang's sidebar has no place for a section of another plugin, so the plugin adds the section to the end of the sidebar itself, by the identifier of the sidebar. If Polylang changes its sidebar, the section is not shown until the plugin is updated.
 - If a translation is synchronized with the source page in Polylang, Polylang ends the synchronization when the translation is replaced with a machine translation.
@@ -112,14 +148,14 @@ Three things changed in version 2.0.0 that are good to know:
 The tests need neither WordPress nor installed dependencies:
 
 ```bash
-php -d error_reporting=E_ALL tests/run.php   # PHP: REST routes, leaving out linked content, translation files, updates
+php -d error_reporting=E_ALL tests/run.php   # PHP: REST routes, leaving out linked content, images and links, translation files, updates
 node tests/panel.test.js                     # the section in the editor
 bin/build-zip.sh                             # the installable circleone-polylang-retranslate.zip
 ```
 
 The texts of the interface and the plugin header are written in English, and the Finnish translation is in `languages/`. When you add or change a text, update the `.pot`, `.po` and `.json` files and compile the `.mo` file with `msgfmt -o languages/circleone-polylang-retranslate-fi.mo languages/circleone-polylang-retranslate-fi.po`. The tests fail when a file is left behind.
 
-A release is made by pushing a tag of the form `v2.3.0`. The release workflow checks that the tag matches the version in the plugin header, the `VERSION` constant and the `Stable tag` line of `readme.txt`, runs the tests, builds the zip and takes the release notes from the changelog in `readme.txt`.
+A release is made by pushing a tag of the form `v2.4.0`. The release workflow checks that the tag matches the version in the plugin header, the `VERSION` constant and the `Stable tag` line of `readme.txt`, runs the tests, builds the zip and takes the release notes from the changelog in `readme.txt`.
 
 ## License
 

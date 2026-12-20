@@ -258,7 +258,7 @@ function plugin_basename( string $file ): string {
 
 function get_plugin_data( string $file, bool $markup = true, bool $translate = true ): array {
 	return array(
-		'Name'        => 'CircleOne Polylang-uudelleenkäännös',
+		'Name'        => 'CircleOne Polylang Re-translate',
 		'Author'      => 'CircleOne',
 		'Description' => 'Käännä <uudelleen>.',
 		'RequiresWP'  => '7.2',

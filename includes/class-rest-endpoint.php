@@ -188,7 +188,7 @@ final class REST_Endpoint {
 	 */
 	private static function log( string $message ): void {
 		if ( defined( 'WP_DEBUG' ) && WP_DEBUG ) {
-			error_log( '[CircleOne Polylang-uudelleenkäännös] ' . $message ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- only with WP_DEBUG.
+			error_log( '[CircleOne Polylang Re-translate] ' . $message ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log -- only with WP_DEBUG.
 		}
 	}
 }

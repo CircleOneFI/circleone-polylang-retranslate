@@ -1,9 +1,9 @@
 <?php
 /**
- * Plugin Name:       CircleOne Polylang-uudelleenkäännös
+ * Plugin Name:       CircleOne Polylang Re-translate
  * Plugin URI:        https://github.com/CircleOneFI/circleone-polylang-retranslate
- * Description:       Kääntää sivun olemassa olevat käännökset uudelleen yhdellä painalluksella lohkoeditorista. Käyttää Polylang Pron konekäännöstä (DeepL). Vaatii Polylang Pron version 3.8 tai uudemman ja sen konekäännöksen.
- * Version:           2.2.0
+ * Description:       Re-translates the existing translations of a page with one click in the block editor, using Polylang Pro's machine translation (DeepL). Requires Polylang Pro 3.8 or newer with machine translation enabled.
+ * Version:           2.3.0
  * Requires at least: 7.2
  * Requires PHP:      8.4
  * Author:            CircleOne
@@ -36,7 +36,7 @@ use WP_Syntex\Polylang_Pro\Modules\Machine_Translation\Services\Service_Interfac
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION = '2.2.0';
+const VERSION = '2.3.0';
 
 /** GitHub repository whose releases the plugin updates from. */
 const GITHUB_REPO = 'CircleOneFI/circleone-polylang-retranslate';
@@ -172,7 +172,7 @@ function requirement_notice(): void {
 	}
 	printf(
 		'<div class="notice notice-error"><p><strong>%s</strong>: %s</p></div>',
-		'CircleOne Polylang-uudelleenkäännös',
+		esc_html__( 'CircleOne Polylang Re-translate', 'circleone-polylang-retranslate' ),
 		sprintf(
 			/* translators: 1: link to Polylang Pro, 2: version number */
 			esc_html__( 'This plugin requires %1$s %2$s or newer with Machine Translation enabled.', 'circleone-polylang-retranslate' ),

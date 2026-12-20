@@ -1,9 +1,9 @@
-# Finnish translation for CircleOne Polylang-uudelleenkäännös
+# Finnish translation for CircleOne Polylang Re-translate
 # Copyright (C) 2026 CircleOne / Teemu Jönkkäri
 # This file is distributed under the GPL-2.0-or-later.
 msgid ""
 msgstr ""
-"Project-Id-Version: CircleOne Polylang-uudelleenkäännös 2.0.0\n"
+"Project-Id-Version: CircleOne Polylang Re-translate\n"
 "Report-Msgid-Bugs-To: https://github.com/CircleOneFI/circleone-polylang-retranslate/issues\n"
 "POT-Creation-Date: 2026-12-18T00:00:00+00:00\n"
 "MIME-Version: 1.0\n"
@@ -13,6 +13,16 @@ msgstr ""
 "Language-Team: Finnish\n"
 "Language: fi\n"
 "Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#. Plugin Name of the plugin, also in the notice about a missing Polylang Pro
+#: circleone-polylang-retranslate.php
+msgid "CircleOne Polylang Re-translate"
+msgstr "CircleOne Polylang-uudelleenkäännös"
+
+#. Description of the plugin
+#: circleone-polylang-retranslate.php
+msgid "Re-translates the existing translations of a page with one click in the block editor, using Polylang Pro's machine translation (DeepL). Requires Polylang Pro 3.8 or newer with machine translation enabled."
+msgstr "Kääntää sivun olemassa olevat käännökset uudelleen yhdellä painalluksella lohkoeditorista. Käyttää Polylang Pron konekäännöstä (DeepL). Vaatii Polylang Pron version 3.8 tai uudemman ja sen konekäännöksen."
 
 #. translators: 1: link to Polylang Pro, 2: version number
 #: circleone-polylang-retranslate.php

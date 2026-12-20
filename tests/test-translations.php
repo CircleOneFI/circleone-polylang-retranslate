@@ -59,6 +59,36 @@ function mo_entries( string $file ): array {
 	return $entries;
 }
 
+/**
+ * A field of the plugin header, which WordPress translates in the plugin list.
+ */
+function plugin_header( string $field ): string {
+	preg_match( '/^ \* ' . preg_quote( $field, '/' ) . ':\s+(.+)$/m', file_get_contents( dirname( __DIR__ ) . '/' . TEXT_DOMAIN . '.php' ), $found );
+	return trim( $found[1] ?? '' );
+}
+
+test(
+	'translations: the name and the description are English, and Finnish for a Finnish administrator',
+	function (): void {
+		$po = po_entries( dirname( __DIR__ ) . '/languages/' . TEXT_DOMAIN . '-fi.po' );
+
+		assert_same( 'CircleOne Polylang Re-translate', plugin_header( 'Plugin Name' ) );
+		assert_same( 'CircleOne Polylang-uudelleenkäännös', $po[ plugin_header( 'Plugin Name' ) ] ?? '' );
+		assert_contains( 'Kääntää sivun olemassa olevat käännökset uudelleen', $po[ plugin_header( 'Description' ) ] ?? '' );
+		assert_same( '/languages', plugin_header( 'Domain Path' ) );
+
+		$pot = file_get_contents( dirname( __DIR__ ) . '/languages/' . TEXT_DOMAIN . '.pot' );
+		assert_contains( 'msgid "' . addcslashes( plugin_header( 'Description' ), '"\\' ) . '"', $pot );
+	}
+);
+
+test(
+	'translations: the notice about a missing Polylang names the plugin in the reader\'s language',
+	function (): void {
+		assert_same( true, in_array( plugin_header( 'Plugin Name' ), php_strings(), true ) );
+	}
+);
+
 test(
 	'translations: the code has strings to translate',
 	function (): void {

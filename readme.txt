@@ -1,10 +1,10 @@
-=== CircleOne Polylang-uudelleenkäännös ===
+=== CircleOne Polylang Re-translate ===
 Contributors: teemujonkkari
 Tags: polylang, translation, deepl, multilingual, machine-translation
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.4
-Stable tag: 2.2.0
+Stable tag: 2.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -69,6 +69,11 @@ Yes, for the page itself. The translated title, excerpt and content are replaced
 Install this plugin and delete the old one. There are no settings or stored data to move. The REST namespace is now `circleone-polylang-retranslate/v1`.
 
 == Changelog ==
+
+= 2.3.0 =
+* The plugin's name and description are written in English and shipped with a Finnish translation. A user whose language is Finnish still sees "CircleOne Polylang-uudelleenkäännös" and the Finnish description in the plugin list. Others see "CircleOne Polylang Re-translate" and an English description.
+* The README is in English.
+* The debug log lines start with the English name.
 
 = 2.2.0 =
 * A plugin that makes the translations of its own post type itself can leave the type out with the filter `circleone_polylang_retranslate_supports_post_type`. The section is then not shown in the editor of that type and the REST API refuses it. CircleOne DataHub-matkailukohteet 0.6.1 does this for its kohteet.

@@ -4,7 +4,7 @@ Tags: polylang, translation, deepl, multilingual, machine-translation
 Requires at least: 7.2
 Tested up to: 7.2
 Requires PHP: 8.4
-Stable tag: 2.4.0
+Stable tag: 2.4.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -73,6 +73,9 @@ Yes, for the page itself. The translated title, excerpt and content are replaced
 Install this plugin and delete the old one. There are no settings or stored data to move. The REST namespace is now `circleone-polylang-retranslate/v1`.
 
 == Changelog ==
+
+= 2.4.1 =
+* WordPress's Updates page and the "View details" window now show which WordPress and PHP the plugin requires and which WordPress it is tested with.
 
 = 2.4.0 =
 * A GenerateBlocks image in a translation points to the image's own translation and has its alt text. Until now a translation kept the image and the alt text of the source language, so an English page read Finnish alt texts to a screen reader. Polylang does not know the image block of GenerateBlocks.

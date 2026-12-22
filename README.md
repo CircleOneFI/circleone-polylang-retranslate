@@ -155,7 +155,7 @@ bin/build-zip.sh                             # the installable circleone-polylan
 
 The texts of the interface and the plugin header are written in English, and the Finnish translation is in `languages/`. When you add or change a text, update the `.pot`, `.po` and `.json` files and compile the `.mo` file with `msgfmt -o languages/circleone-polylang-retranslate-fi.mo languages/circleone-polylang-retranslate-fi.po`. The tests fail when a file is left behind.
 
-A release is made by pushing a tag of the form `v2.4.0`. The release workflow checks that the tag matches the version in the plugin header, the `VERSION` constant and the `Stable tag` line of `readme.txt`, runs the tests, builds the zip and takes the release notes from the changelog in `readme.txt`.
+A release is made by pushing a tag of the form `v2.4.1`. The release workflow checks that the tag matches the version in the plugin header, the `VERSION` constant and the `Stable tag` line of `readme.txt`, runs the tests, builds the zip and takes the release notes from the changelog in `readme.txt`.
 
 ## License
 

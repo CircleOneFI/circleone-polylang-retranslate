@@ -55,7 +55,7 @@ test(
 		$update = updater()->check( false, array(), TEST_PLUGIN_BASE );
 
 		assert_same( '2.1.0', $update['version'] );
-		assert_same( TEST_PACKAGE, $update['package'] );
+		assert_same( 'circleone-signed:' . TEST_PACKAGE, $update['package'], 'only this plugin\'s download filter can fetch it' );
 		assert_same( 'circleone-polylang-retranslate', $update['slug'] );
 		assert_same( 'https://github.com/CircleOneFI/circleone-polylang-retranslate', $update['url'] );
 		assert_same( array( 'https://api.github.com/repos/CircleOneFI/circleone-polylang-retranslate/releases/latest' ), WP_Stub::$requests );
@@ -273,7 +273,7 @@ test(
 
 		assert_same( 'CircleOne Polylang Re-translate', $info->name );
 		assert_same( '2.1.0', $info->version );
-		assert_same( TEST_PACKAGE, $info->download_link );
+		assert_same( 'circleone-signed:' . TEST_PACKAGE, $info->download_link );
 		assert_same( '8.4', $info->requires_php );
 		assert_same( '<p>Korjattu &lt;paneeli&gt;.</p>', $info->sections['changelog'] );
 		assert_same( '<p>Käännä &lt;uudelleen&gt;.</p>', $info->sections['description'] );
@@ -458,7 +458,7 @@ test(
  * 404 when null) at $package.sig.
  */
 function update_download( string $package, ?string $signature = null, array $hook_extra = array() ): mixed {
-	WP_Stub::$downloads = array( $package => signature_fixture( 'circleone-polylang-retranslate.zip' ) );
+	WP_Stub::$downloads = array( (string) preg_replace( '#^circleone-signed:#', '', $package ) => signature_fixture( 'circleone-polylang-retranslate.zip' ) );
 	WP_Stub::$http      = array(
 		null === $signature
 			? array(
@@ -481,7 +481,7 @@ function downloaded_files(): array {
 test(
 	'signature: an update is installed when its zip carries the maintainer\'s signature for its release',
 	function (): void {
-		$file = update_download( TEST_PACKAGE, signature_fixture( 'release.sig' ) );
+		$file = update_download( 'circleone-signed:' . TEST_PACKAGE, signature_fixture( 'release.sig' ) );
 
 		assert_same( true, is_string( $file ), 'the downloaded file is handed to WordPress' );
 		assert_same( signature_fixture( 'circleone-polylang-retranslate.zip' ), file_get_contents( $file ) );
@@ -548,5 +548,31 @@ test(
 		assert_same( false, update_download( 'https://github.com/CircleOneFI/circleone-datahub/releases/download/v0.8.1/circleone-datahub.zip', null, array() ) );
 		assert_same( array(), WP_Stub::$requests );
 		assert_same( '/tmp/earlier.zip', updater()->verify_download( '/tmp/earlier.zip', TEST_PACKAGE, null, array( 'plugin' => TEST_PLUGIN_BASE ) ) );
+	}
+);
+
+test(
+	'signature: an older offer with the plain zip address is still verified',
+	function (): void {
+		$file = update_download( TEST_PACKAGE, signature_fixture( 'release.sig' ) );
+		assert_same( true, is_string( $file ) );
+		unlink( $file );
+
+		$result = update_download( TEST_PACKAGE, signature_fixture( 'other-key.sig' ) );
+		assert_same( true, is_wp_error( $result ) );
+	}
+);
+
+test(
+	'signature: without this plugin\'s download filter WordPress cannot fetch the offered package',
+	function (): void {
+		WP_Stub::$http = array( release_response() );
+		$package       = updater()->check( false, array(), TEST_PLUGIN_BASE )['package'];
+
+		// A deactivated plugin, a site of a network where it is not network active, wp --skip-plugins:
+		// WordPress then downloads the package itself, and download_url() takes only web addresses.
+		WP_Stub::$downloads = array( TEST_PACKAGE => signature_fixture( 'circleone-polylang-retranslate.zip' ) );
+		assert_same( true, is_wp_error( download_url( $package ) ) );
+		assert_same( false, file_exists( $package ), 'nor is it a local file' );
 	}
 );

@@ -133,7 +133,7 @@ When `WP_DEBUG` is on, the plugin writes the start and the end of every translat
 
 The plugin gets its updates from the releases of this repository. A new version shows up on the WordPress Updates page like any other plugin update. No tokens or keys are needed.
 
-An update is installed only when its zip carries the maintainer's signature for that very release, made with a key whose public half is in `GitHub_Updater::RELEASE_KEYS`. The signature is checked over the downloaded zip before WordPress installs it, so write access to the repository alone is not enough to publish an update to the sites, and the zip of an older version attached to a newer release is refused. The signature names this plugin, so a signature made for another CircleOne plugin with the same key is refused as well.
+An update is installed only when its zip carries the maintainer's signature for that very release, made with a key whose public half is in `GitHub_Updater::RELEASE_KEYS`. The signature is checked over the downloaded zip before WordPress installs it, so write access to the repository alone is not enough to publish an update to the sites, and the zip of an older version attached to a newer release is refused. The signature names this plugin, so a signature made for another CircleOne plugin with the same key is refused as well. The update's download address has the form `circleone-signed:…`, which only the plugin's own check can download: if the plugin is not active when the update is installed, the update fails instead of being installed unchecked.
 
 ## Moving from Polylang Re-translate
 

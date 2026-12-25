@@ -133,6 +133,8 @@ When `WP_DEBUG` is on, the plugin writes the start and the end of every translat
 
 The plugin gets its updates from the releases of this repository. A new version shows up on the WordPress Updates page like any other plugin update. No tokens or keys are needed.
 
+An update is installed only when its zip carries the maintainer's signature for that very release, made with a key whose public half is in `GitHub_Updater::RELEASE_KEYS`. The signature is checked over the downloaded zip before WordPress installs it, so write access to the repository alone is not enough to publish an update to the sites, and the zip of an older version attached to a newer release is refused. The signature names this plugin, so a signature made for another CircleOne plugin with the same key is refused as well.
+
 ## Moving from Polylang Re-translate
 
 This plugin continues the earlier Polylang Re-translate plugin (versions 1.x). Install the new plugin and delete the old one. There are no settings or stored data, so there is nothing else to move.
@@ -155,7 +157,24 @@ bin/build-zip.sh                             # the installable circleone-polylan
 
 The texts of the interface and the plugin header are written in English, and the Finnish translation is in `languages/`. When you add or change a text, update the `.pot`, `.po` and `.json` files and compile the `.mo` file with `msgfmt -o languages/circleone-polylang-retranslate-fi.mo languages/circleone-polylang-retranslate-fi.po`. The tests fail when a file is left behind.
 
-A release is made by pushing a tag of the form `v2.4.1`. The release workflow checks that the tag matches the version in the plugin header, the `VERSION` constant and the `Stable tag` line of `readme.txt`, runs the tests, builds the zip and takes the release notes from the changelog in `readme.txt`.
+A release is made in four steps:
+
+1. Change the version number in three places: `circleone-polylang-retranslate.php` (the `Version` line and the `VERSION` constant) and the `Stable tag` line of `readme.txt`.
+2. Write the changes in the changelog of `readme.txt` under a heading for the new version. They become the release notes.
+3. Commit, push `main` and push the tag:
+
+```bash
+git tag v2.5.0
+git push origin main v2.5.0
+```
+
+4. When the release workflow has finished, sign and publish the release:
+
+```bash
+bin/sign-release.sh v2.5.0
+```
+
+The release workflow checks that the tag points to a commit on `main` and matches the version in the plugin header, the `VERSION` constant and the `Stable tag` line of `readme.txt`, runs the tests, builds the zip and makes a draft release of it with the release notes from the changelog in `readme.txt`. A draft is never offered to the sites. The script checks that the tag is the pushed tag on `main`, builds the zip from the tag on your computer and checks that the draft's zip holds the same files. It signs its own zip (`ssh-keygen -Y sign`, namespace `circleone-polylang-retranslate-release-<tag>`) with the key git signs commits with, checks the signature with the updater of the tag, replaces the draft's zip with its own, attaches the signature as `circleone-polylang-retranslate.zip.sig` and publishes the release. Installed plugins find the new version at their next update check.
 
 ## License
 

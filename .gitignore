@@ -3,6 +3,8 @@
 
 # Build output
 *.zip
+# The bytes the signature tests verify (tests/test-updater.php)
+!/tests/fixtures/signature/*.zip
 dist/
 
 # Logs

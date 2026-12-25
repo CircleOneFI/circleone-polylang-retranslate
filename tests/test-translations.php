@@ -22,7 +22,7 @@ function strings_in( array $files ): array {
 }
 
 function php_strings(): array {
-	return strings_in( array( 'circleone-polylang-retranslate.php', 'includes/class-rest-endpoint.php', 'includes/class-retranslator.php' ) );
+	return strings_in( array( 'circleone-polylang-retranslate.php', 'includes/class-rest-endpoint.php', 'includes/class-retranslator.php', 'includes/class-github-updater.php' ) );
 }
 
 function js_strings(): array {

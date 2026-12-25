@@ -6,22 +6,38 @@ const TEST_REPO        = 'CircleOneFI/circleone-polylang-retranslate';
 const TEST_PLUGIN_BASE = 'circleone-polylang-retranslate/circleone-polylang-retranslate.php';
 const TEST_PACKAGE     = 'https://github.com/CircleOneFI/circleone-polylang-retranslate/releases/download/v2.1.0/circleone-polylang-retranslate.zip';
 
+/**
+ * A file of tests/fixtures/signature: bytes signed with ssh-keygen -Y sign and
+ * a throwaway key, whose public half is release.pub.
+ */
+function signature_fixture( string $name ): string {
+	return (string) file_get_contents( __DIR__ . '/fixtures/signature/' . $name );
+}
+
+/** An updater that trusts the throwaway key of the fixtures. */
 function updater(): GitHub_Updater {
-	return new GitHub_Updater( TEST_PLUGIN_FILE, TEST_REPO );
+	return new GitHub_Updater( TEST_PLUGIN_FILE, TEST_REPO, array( signature_fixture( 'release.pub' ) ) );
 }
 
 /**
- * A response like the one GitHub gives for releases/latest.
+ * A response like the one GitHub gives for releases/latest, with the zip and
+ * its signature attached.
  */
 function release_response( array $release = array(), int $code = 200 ): array {
+	$tag      = (string) ( $release['tag_name'] ?? 'v2.1.0' );
+	$download = 'https://github.com/' . TEST_REPO . '/releases/download/' . $tag . '/circleone-polylang-retranslate.zip';
 	$release += array(
-		'tag_name'     => 'v2.1.0',
+		'tag_name'     => $tag,
 		'body'         => 'Korjattu <paneeli>.',
 		'published_at' => '2026-12-18T10:00:00Z',
 		'assets'       => array(
 			array(
 				'name'                 => 'circleone-polylang-retranslate.zip',
-				'browser_download_url' => TEST_PACKAGE,
+				'browser_download_url' => $download,
+			),
+			array(
+				'name'                 => 'circleone-polylang-retranslate.zip.sig',
+				'browser_download_url' => $download . '.sig',
 			),
 		),
 	);
@@ -276,11 +292,261 @@ test(
 );
 
 test(
-	'updater: registers for update checks, the details window and "Check again"',
+	'updater: registers for update checks, the details window, downloads and "Check again"',
 	function (): void {
 		$hooks = array_keys( WP_Stub::$hooks );
 		assert_same( true, in_array( 'update_plugins_github.com', $hooks, true ) );
 		assert_same( true, in_array( 'plugins_api', $hooks, true ) );
+		assert_same( true, in_array( 'upgrader_pre_download', $hooks, true ) );
 		assert_same( true, in_array( 'delete_site_transient_update_plugins', $hooks, true ) );
+	}
+);
+
+test(
+	'updater: a release without the maintainer\'s signature, or with one from another release, is not offered',
+	function (): void {
+		$zip = array(
+			'name'                 => 'circleone-polylang-retranslate.zip',
+			'browser_download_url' => TEST_PACKAGE,
+		);
+		foreach ( array(
+			'no signature'              => array( $zip ),
+			'the signature of v2.0.0'   => array(
+				$zip,
+				array(
+					'name'                 => 'circleone-polylang-retranslate.zip.sig',
+					'browser_download_url' => 'https://github.com/CircleOneFI/circleone-polylang-retranslate/releases/download/v2.0.0/circleone-polylang-retranslate.zip.sig',
+				),
+			),
+			'a signature from elsewhere' => array(
+				$zip,
+				array(
+					'name'                 => 'circleone-polylang-retranslate.zip.sig',
+					'browser_download_url' => 'https://example.test/circleone-polylang-retranslate.zip.sig',
+				),
+			),
+		) as $what => $assets ) {
+			WP_Stub::$transients = array();
+			WP_Stub::$http       = array( release_response( array( 'assets' => $assets ) ) );
+			assert_same( false, updater()->check( false, array(), TEST_PLUGIN_BASE ), $what );
+		}
+	}
+);
+
+test(
+	'updater: a zip attached from another release or repository is not offered',
+	function (): void {
+		foreach ( array(
+			'https://github.com/CircleOneFI/circleone-polylang-retranslate/releases/download/v2.0.0/circleone-polylang-retranslate.zip',
+			'https://github.com/CircleOneFI/circleone-datahub/releases/download/v2.1.0/circleone-polylang-retranslate.zip',
+		) as $url ) {
+			WP_Stub::$transients = array();
+			WP_Stub::$http       = array(
+				release_response(
+					array(
+						'assets' => array(
+							array(
+								'name'                 => 'circleone-polylang-retranslate.zip',
+								'browser_download_url' => $url,
+							),
+							array(
+								'name'                 => 'circleone-polylang-retranslate.zip.sig',
+								'browser_download_url' => TEST_PACKAGE . '.sig',
+							),
+						),
+					)
+				),
+			);
+			assert_same( false, updater()->check( false, array(), TEST_PLUGIN_BASE ), $url );
+		}
+	}
+);
+
+test(
+	'signature: one ssh-keygen made with the release key over these bytes for this release is valid',
+	function (): void {
+		$file = __DIR__ . '/fixtures/signature/circleone-polylang-retranslate.zip';
+		$keys = array( signature_fixture( 'release.pub' ) );
+
+		assert_same( true, GitHub_Updater::verify_signature( $file, signature_fixture( 'release.sig' ), $keys, 'v2.1.0' ) );
+		assert_same( false, GitHub_Updater::verify_signature( $file, signature_fixture( 'release.sig' ), $keys, 'v2.2.0' ), 'the zip of v2.1.0 attached to another release' );
+		assert_same( false, GitHub_Updater::verify_signature( $file, signature_fixture( 'other-release.sig' ), $keys, 'v2.1.0' ), 'signed for another release' );
+		assert_same( false, GitHub_Updater::verify_signature( $file, signature_fixture( 'other-key.sig' ), $keys, 'v2.1.0' ), 'another key' );
+		assert_same( false, GitHub_Updater::verify_signature( $file, signature_fixture( 'wrong-namespace.sig' ), $keys, 'v2.1.0' ), 'signed for another plugin' );
+		assert_same( false, GitHub_Updater::verify_signature( $file, '', $keys, 'v2.1.0' ), 'no signature' );
+		assert_same( false, GitHub_Updater::verify_signature( $file, "-----BEGIN SSH SIGNATURE-----\nU1NIU0lH\n-----END SSH SIGNATURE-----", $keys, 'v2.1.0' ), 'a broken signature' );
+		assert_same( false, GitHub_Updater::verify_signature( $file, substr( signature_fixture( 'release.sig' ), 0, 200 ) . "\n-----END SSH SIGNATURE-----", $keys, 'v2.1.0' ), 'a cut signature' );
+		assert_same( false, GitHub_Updater::verify_signature( $file, signature_fixture( 'release.sig' ), array(), 'v2.1.0' ), 'no trusted key' );
+
+		$changed = tempnam( sys_get_temp_dir(), 'circleone' );
+		file_put_contents( $changed, file_get_contents( $file ) . 'x' );
+		assert_same( false, GitHub_Updater::verify_signature( $changed, signature_fixture( 'release.sig' ), $keys, 'v2.1.0' ), 'changed bytes' );
+		unlink( $changed );
+	}
+);
+
+/**
+ * The valid fixture signature with its parts changed: $change gets the parts
+ * of the SSHSIG blob after the magic (public key, namespace, reserved, hash
+ * algorithm, signature) and returns the bytes to armor again.
+ */
+function changed_signature( callable $change ): string {
+	$blob  = base64_decode( (string) preg_replace( '/-----(BEGIN|END) SSH SIGNATURE-----|\s+/', '', signature_fixture( 'release.sig' ) ), true );
+	$at    = 10;
+	$parts = array();
+	while ( $at < strlen( $blob ) ) {
+		$length  = unpack( 'N', $blob, $at )[1];
+		$parts[] = substr( $blob, $at + 4, $length );
+		$at     += 4 + $length;
+	}
+	$bytes = substr( $blob, 0, 10 ) . $change( $parts );
+	return "-----BEGIN SSH SIGNATURE-----\n" . chunk_split( base64_encode( $bytes ), 70, "\n" ) . "-----END SSH SIGNATURE-----\n";
+}
+
+/** The parts of an SSHSIG blob as SSH wire strings. */
+function ssh_strings( array $parts ): string {
+	return implode( '', array_map( static fn( string $part ): string => pack( 'N', strlen( $part ) ) . $part, $parts ) );
+}
+
+test(
+	'signature: a signature is read strictly',
+	function (): void {
+		$file = __DIR__ . '/fixtures/signature/circleone-polylang-retranslate.zip';
+		$keys = array( signature_fixture( 'release.pub' ) );
+
+		assert_same( true, GitHub_Updater::verify_signature( $file, changed_signature( 'ssh_strings' ), $keys, 'v2.1.0' ), 'the fixture read and written again' );
+		assert_same( false, GitHub_Updater::verify_signature( $file, changed_signature( static fn( array $parts ): string => ssh_strings( $parts ) . 'x' ), $keys, 'v2.1.0' ), 'bytes after the signature' );
+		assert_same(
+			false,
+			GitHub_Updater::verify_signature(
+				$file,
+				changed_signature(
+					static function ( array $parts ): string {
+						$parts[3] = 'nope';
+						return ssh_strings( $parts );
+					}
+				),
+				$keys,
+				'v2.1.0'
+			),
+			'a hash algorithm that is not sha256 or sha512'
+		);
+	}
+);
+
+test(
+	'signature: the plugin trusts at least one Ed25519 release key',
+	function (): void {
+		assert_same( true, count( GitHub_Updater::RELEASE_KEYS ) > 0 );
+		foreach ( GitHub_Updater::RELEASE_KEYS as $key ) {
+			$blob = base64_decode( explode( ' ', $key )[1] ?? '', true );
+			assert_same( true, str_starts_with( $key, 'ssh-ed25519 ' ) && is_string( $blob ) && 51 === strlen( $blob ), $key );
+		}
+	}
+);
+
+test(
+	'signature: the namespace names this plugin, so a signature for another CircleOne plugin does not verify',
+	function (): void {
+		assert_same( 'circleone-polylang-retranslate-release', GitHub_Updater::SIGNATURE_NAMESPACE );
+	}
+);
+
+/**
+ * WordPress downloads the package of an update through upgrader_pre_download
+ * first. The zip of the fixtures is served at $package, and $signature (or a
+ * 404 when null) at $package.sig.
+ */
+function update_download( string $package, ?string $signature = null, array $hook_extra = array() ): mixed {
+	WP_Stub::$downloads = array( $package => signature_fixture( 'circleone-polylang-retranslate.zip' ) );
+	WP_Stub::$http      = array(
+		null === $signature
+			? array(
+				'response' => array( 'code' => 404 ),
+				'body'     => 'Not Found',
+			)
+			: array(
+				'response' => array( 'code' => 200 ),
+				'body'     => $signature,
+			),
+	);
+	return updater()->verify_download( false, $package, null, $hook_extra );
+}
+
+/** The temporary files download_url() has left behind. */
+function downloaded_files(): array {
+	return glob( sys_get_temp_dir() . '/circleone-download-*' ) ?: array();
+}
+
+test(
+	'signature: an update is installed when its zip carries the maintainer\'s signature for its release',
+	function (): void {
+		$file = update_download( TEST_PACKAGE, signature_fixture( 'release.sig' ) );
+
+		assert_same( true, is_string( $file ), 'the downloaded file is handed to WordPress' );
+		assert_same( signature_fixture( 'circleone-polylang-retranslate.zip' ), file_get_contents( $file ) );
+		assert_same( array( TEST_PACKAGE . '.sig' ), WP_Stub::$requests );
+		unlink( $file );
+	}
+);
+
+test(
+	'signature: an update without a valid signature is refused and its download deleted',
+	function (): void {
+		$before = downloaded_files();
+		foreach ( array( 'other-key.sig', 'other-release.sig', 'wrong-namespace.sig', null ) as $sig ) {
+			$result = update_download( TEST_PACKAGE, null === $sig ? null : signature_fixture( $sig ) );
+			assert_same( true, is_wp_error( $result ), (string) $sig );
+			assert_same( 'circleone_package_signature', $result->get_error_code(), (string) $sig );
+			assert_same( $before, downloaded_files(), 'the refused zip is deleted' );
+		}
+	}
+);
+
+test(
+	'signature: the signed zip of one release under another release\'s address is refused',
+	function (): void {
+		$before = downloaded_files();
+		$result = update_download( 'https://github.com/CircleOneFI/circleone-polylang-retranslate/releases/download/v2.2.0/circleone-polylang-retranslate.zip', signature_fixture( 'release.sig' ) );
+
+		assert_same( true, is_wp_error( $result ) );
+		assert_same( $before, downloaded_files() );
+	}
+);
+
+test(
+	'signature: a package of this plugin from anywhere but a release zip of this repository is refused without downloading it',
+	function (): void {
+		foreach ( array(
+			array( 'https://example.test/circleone-polylang-retranslate.zip', array( 'plugin' => TEST_PLUGIN_BASE ) ),
+			array( 'https://github.com/CircleOneFI/circleone-polylang-retranslate/releases/download/v2.1.0/other.zip', array() ),
+			array( 'https://github.com/CircleOneFI/circleone-polylang-retranslate/releases/download/v2.1.0/x/circleone-polylang-retranslate.zip', array() ),
+		) as list( $package, $hook_extra ) ) {
+			WP_Stub::$requests = array();
+			$result            = update_download( $package, signature_fixture( 'release.sig' ), $hook_extra );
+			assert_same( true, is_wp_error( $result ), $package );
+			assert_same( array(), WP_Stub::$requests, $package . ' is not downloaded' );
+		}
+	}
+);
+
+test(
+	'signature: a download that fails gives WordPress the error',
+	function (): void {
+		WP_Stub::$http = array();
+		$result        = updater()->verify_download( false, TEST_PACKAGE, null, array() );
+
+		assert_same( true, is_wp_error( $result ) );
+		assert_same( array(), WP_Stub::$requests, 'no signature is asked for' );
+	}
+);
+
+test(
+	'signature: the packages of other plugins, and an answer an earlier filter gave, are left alone',
+	function (): void {
+		assert_same( false, update_download( 'https://downloads.wordpress.org/plugin/akismet.zip', null, array( 'plugin' => 'akismet/akismet.php' ) ) );
+		assert_same( false, update_download( 'https://github.com/CircleOneFI/circleone-datahub/releases/download/v0.8.1/circleone-datahub.zip', null, array() ) );
+		assert_same( array(), WP_Stub::$requests );
+		assert_same( '/tmp/earlier.zip', updater()->verify_download( '/tmp/earlier.zip', TEST_PACKAGE, null, array( 'plugin' => TEST_PLUGIN_BASE ) ) );
 	}
 );

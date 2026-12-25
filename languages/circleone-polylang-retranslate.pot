@@ -67,6 +67,10 @@ msgstr ""
 msgid "Translation failed: %s"
 msgstr ""
 
+#: includes/class-github-updater.php
+msgid "The update was not installed because its signature is missing or does not match."
+msgstr ""
+
 #: js/retranslate-panel.js
 msgid "Re-translate"
 msgstr ""

@@ -70,6 +70,10 @@ msgstr "Sinulla ei ole oikeutta muokata käännösartikkelia."
 msgid "Translation failed: %s"
 msgstr "Käännös epäonnistui: %s"
 
+#: includes/class-github-updater.php
+msgid "The update was not installed because its signature is missing or does not match."
+msgstr "Päivitystä ei asennettu, koska sen allekirjoitus puuttuu tai ei täsmää."
+
 #: js/retranslate-panel.js
 msgid "Re-translate"
 msgstr "Uudelleenkäännä"

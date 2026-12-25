@@ -3,7 +3,7 @@
  * Plugin Name:       CircleOne Polylang Re-translate
  * Plugin URI:        https://github.com/CircleOneFI/circleone-polylang-retranslate
  * Description:       Re-translates the existing translations of a page with one click in the block editor, using Polylang Pro's machine translation (DeepL). Requires Polylang Pro 3.8 or newer with machine translation enabled.
- * Version:           2.5.0
+ * Version:           2.5.1
  * Requires at least: 7.2
  * Requires PHP:      8.4
  * Author:            CircleOne
@@ -36,7 +36,7 @@ use WP_Syntex\Polylang_Pro\Modules\Machine_Translation\Services\Service_Interfac
 
 defined( 'ABSPATH' ) || exit;
 
-const VERSION = '2.5.0';
+const VERSION = '2.5.1';
 
 /** GitHub repository whose releases the plugin updates from. */
 const GITHUB_REPO = 'CircleOneFI/circleone-polylang-retranslate';
